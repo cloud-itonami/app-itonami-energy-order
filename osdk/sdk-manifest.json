@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-energy-order-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiEnergyOrder",
+  "ontologySha256": "1db74894736567242e80d4ef16a38908fb1f1c7e81131706898deda3bf49f52f",
+  "ontologyMetadataSha256": "9d4302430cd788bec2e252bd449b4995b6fd4b68f8e999078dbbc4d60da69b1f",
+  "sdkTreeSha256": "ba3e2db2d747141d73718304f7b10e20f0d2b706829fdeccbe0cf211db1f975b",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "23789af6f99c69c86459e0d68267e712a4e0de2701234b622d6e643db31a5cf9"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "25bd2b51ff67345ea0e5b102ca165062c8aaa849c192a73ed8080ca5f84b41a1"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "d1d44f2c9ece80ff23dffc2c965cfa8be7499588006fff6508f15b53a75a16f2"
+    },
+    {
+      "path": "sdk/ontology/actions/approveRewardProposal.ts",
+      "sha256": "96627f700c4c49d39d5146418b4bfcd33abb65f864089bbada647ece89a2b60a"
+    },
+    {
+      "path": "sdk/ontology/actions/computeOrgFlowrateDigest.ts",
+      "sha256": "fb977b094cb060e2e9af4befa0f8966bbe68e1e6328d836e03080d27615e86a1"
+    },
+    {
+      "path": "sdk/ontology/actions/registerClaimEmitter.ts",
+      "sha256": "ed8cb7c2ed45bab21553141533429f0f33b839bb792a689fc5b5dd02dccc4f3e"
+    },
+    {
+      "path": "sdk/ontology/actions/runSuiteIntegrityCheck.ts",
+      "sha256": "ab99e034faab1b7927e4ee16c6fafb466cc7db69b844ff08f92f17090a33b0a3"
+    },
+    {
+      "path": "sdk/ontology/actions/verifyClaimEmitter.ts",
+      "sha256": "ccc93dec42759bc9828754f3a6653f8ae9ffaf1d90ab9150db7ee0b00c2f7a74"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "7140fc774f954b5db1ad2d5b7bbb22a77f1f8d9d06479fa21e569681956fa6bf"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "0c679530ab50df5a6171a829f8feabae25a252f08ac6511c441b22dd2528742f"
+    },
+    {
+      "path": "sdk/ontology/objects/ClaimEmitter.ts",
+      "sha256": "d5c2855d97a9a969dc7f4c0bd8034ef13d1ae8a771d35f194fef83d01fc48b68"
+    },
+    {
+      "path": "sdk/ontology/objects/FlowClassBreakdown.ts",
+      "sha256": "3d83ea932946938f23f538cc15063bcd343df3d97fc78a7a86c90c9acaec648b"
+    },
+    {
+      "path": "sdk/ontology/objects/FlowLegContribution.ts",
+      "sha256": "eef66d87f570d58818f761a413b7085cd21dd06bee6f73638ab90f68b6c77882"
+    },
+    {
+      "path": "sdk/ontology/objects/MioVerificationRecord.ts",
+      "sha256": "30b6da3cec41d40f0dce6a863772f625e8b33033f65400c2bdd037e9b4980c1a"
+    },
+    {
+      "path": "sdk/ontology/objects/OrgFlowrateDigest.ts",
+      "sha256": "8d825b4c51fef3a000ba5e4fe8529ee283df9ff3dd6451dba8d8a523e583430d"
+    },
+    {
+      "path": "sdk/ontology/objects/SuiteIntegrityCheck.ts",
+      "sha256": "c3fc2c356f6392cc86cbf6f8650a02f5a84a8caf13aa1c31dceeb61853cf72bd"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}

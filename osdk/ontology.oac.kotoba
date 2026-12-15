@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-energy-order
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.energyorderprotocol.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-energy-order")
+  (:iri-base "https://itonami.cloud/ns/energy-order-protocol#")
+
+  (class :energy-order-protocol/OrgFlowrateDigest
+    (:extends [:kotoba/Resource])
+    (:implements [:energy-order-protocol/DomainGovernedArtifact])
+    (:primary-key :energy-order-protocol/digestId)
+    (:required [:energy-order-protocol/digestId :energy-order-protocol/orgFlowrateTotal :energy-order-protocol/advisoryMoyaiRewardTotal :energy-order-protocol/commitDagCid :energy-order-protocol/digestTimestamp :energy-order-protocol/isVerified :energy-order-protocol/integrityCheckId :energy-order-protocol/verificationId])
+    (:invariant "Tawami (撓) flow must be ordered useful-flow, never consumed energy; flexibility claims are subject to mio verify (§9) before reward.")
+    (:meaning "Flexibility claim emitter"))
+
+  (class :energy-order-protocol/FlowLegContribution
+    (:extends [:kotoba/Resource])
+    (:implements [:energy-order-protocol/DomainGovernedArtifact])
+    (:primary-key :energy-order-protocol/legId)
+    (:required [:energy-order-protocol/legId :energy-order-protocol/legLabel :energy-order-protocol/flowrateContribution :energy-order-protocol/flowClass :energy-order-protocol/emitterCount :energy-order-protocol/lastUpdated :energy-order-protocol/digestId])
+    (:invariant "Okibi (燠) waste-heat claims must demonstrate conversion to useful-flow; raw energy consumption is excluded from Flowrate.")
+    (:meaning "Waste-heat claim emitter"))
+
+  (class :energy-order-protocol/FlowClassBreakdown
+    (:extends [:kotoba/Resource])
+    (:implements [:energy-order-protocol/DomainGovernedArtifact])
+    (:primary-key :energy-order-protocol/breakdownId)
+    (:required [:energy-order-protocol/breakdownId :energy-order-protocol/flowClassName :energy-order-protocol/classFlowrate :energy-order-protocol/classPercentage :energy-order-protocol/legCount :energy-order-protocol/legId])
+    (:invariant "Toi (樋) compute claims must be verified against commit-DAG CID; unverified compute does not contribute to org Flowrate.")
+    (:meaning "Compute claim emitter"))
+
+  (class :energy-order-protocol/MioVerificationRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:energy-order-protocol/DomainGovernedArtifact])
+    (:primary-key :energy-order-protocol/verificationId)
+    (:required [:energy-order-protocol/verificationId :energy-order-protocol/emitterClaimId :energy-order-protocol/verificationResult :energy-order-protocol/rewardProposalAmount :energy-order-protocol/verifiedAt :energy-order-protocol/isApproved :energy-order-protocol/emitterId])
+    (:invariant "Yudane (委) intention claims must be content-addressed via mio.kotoba; intention without verifiable output is :unrepresentable.")
+    (:meaning "Intention claim emitter"))
+
+  (class :energy-order-protocol/SuiteIntegrityCheck
+    (:extends [:kotoba/Resource])
+    (:implements [:energy-order-protocol/DomainGovernedArtifact])
+    (:primary-key :energy-order-protocol/integrityCheckId)
+    (:required [:energy-order-protocol/integrityCheckId :energy-order-protocol/checkTimestamp :energy-order-protocol/unrepresentableCount :energy-order-protocol/resolvedCount :energy-order-protocol/isSuiteConsistent :energy-order-protocol/commitDagCid])
+    (:invariant "No reward proposal may be issued without a passing mio verify (§9) record; the gate is the sole authority on claim validity.")
+    (:meaning "Verification gate (§9)"))
+
+  (class :energy-order-protocol/ClaimEmitter
+    (:extends [:kotoba/Resource])
+    (:implements [:energy-order-protocol/DomainGovernedArtifact])
+    (:primary-key :energy-order-protocol/emitterId)
+    (:required [:energy-order-protocol/emitterId :energy-order-protocol/emitterLabel :energy-order-protocol/totalClaimsEmitted :energy-order-protocol/totalVerifiedFlow :energy-order-protocol/firstClaimAt :energy-order-protocol/isActive])
+    (:invariant "The org-wide Energy Order state is one verifiable CID via the shared mio.kotoba commit-DAG; any divergence invalidates the digest.")
+    (:meaning "Content-addressed state anchor"))
+
+  (relation :energy-order-protocol/orgDigestContainsLeg
+    (:from :energy-order-protocol/OrgFlowrateDigest)
+    (:to :energy-order-protocol/FlowLegContribution)
+    (:foreign-key :energy-order-protocol/digestId))
+
+  (relation :energy-order-protocol/legContributesToClass
+    (:from :energy-order-protocol/FlowLegContribution)
+    (:to :energy-order-protocol/FlowClassBreakdown)
+    (:foreign-key :energy-order-protocol/legId))
+
+  (relation :energy-order-protocol/emitterClaimVerifiedBy
+    (:from :energy-order-protocol/ClaimEmitter)
+    (:to :energy-order-protocol/MioVerificationRecord)
+    (:foreign-key :energy-order-protocol/emitterId))
+
+  (relation :energy-order-protocol/integrityCheckValidatesDigest
+    (:from :energy-order-protocol/SuiteIntegrityCheck)
+    (:to :energy-order-protocol/OrgFlowrateDigest)
+    (:foreign-key :energy-order-protocol/integrityCheckId))
+
+  (relation :energy-order-protocol/verificationFeedsRewardDigest
+    (:from :energy-order-protocol/MioVerificationRecord)
+    (:to :energy-order-protocol/OrgFlowrateDigest)
+    (:foreign-key :energy-order-protocol/verificationId))
+
+  (action :energy-order-protocol/compute-org-flowrate-digest
+    (:target :energy-order-protocol/OrgFlowrateDigest)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Runs the full digest pipeline once, composing all five actors into the unified Energy Order picture: org Flowrate, per-leg contributions, per-class breakdown, and advisory moyai re"))
+
+  (action :energy-order-protocol/verify-claim-emitter
+    (:target :energy-order-protocol/MioVerificationRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Submits a claim emitter's output for mio verify (§9) validation, producing a verification record and potential moyai reward proposal."))
+
+  (action :energy-order-protocol/run-suite-integrity-check
+    (:target :energy-order-protocol/SuiteIntegrityCheck)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Executes the suite-wide integrity checker (validate.cljc) to prove every :unrepresentable artifact is accounted for and the Energy Order state is consistent."))
+
+  (action :energy-order-protocol/register-claim-emitter
+    (:target :energy-order-protocol/ClaimEmitter)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new claim emitter actor into the Energy Order Protocol, enabling it to emit useful-flow claims subject to mio verification."))
+
+  (action :energy-order-protocol/approve-reward-proposal
+    (:target :energy-order-protocol/MioVerificationRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Approves a moyai reward proposal generated from a verified claim emitter, advancing it toward issuance in the advisory reward total."))
+
+)
