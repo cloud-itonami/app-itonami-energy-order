@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ClaimEmitter } from './ClaimEmitter.js';
-import type { OrgFlowrateDigest } from './OrgFlowrateDigest.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,26 +17,39 @@ import type {
 
 export namespace MioVerificationRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'commitDagCid'
     | 'createdAt'
     | 'egressPermitted'
-    | 'emitterClaimId'
-    | 'emitterId'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isApproved'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'rewardProposalAmount'
     | 'updatedAt'
     | 'validationDigest'
-    | 'verificationId'
     | 'verificationResult'
-    | 'verifiedAt';
+    | 'verificationTimestamp'
+    | 'verifiedEmitterId';
 
   export interface Links {
-    readonly verificationRecord: OrgFlowrateDigest.ObjectSet;
-    readonly verificationRecords: $SingleLinkAccessor<ClaimEmitter>;
+    readonly verifiedEmitter: $SingleLinkAccessor<ClaimEmitter>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CommitDagCid'
+     */
+    readonly commitDagCid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -53,15 +65,9 @@ export namespace MioVerificationRecord {
     /**
      *   property status: active
      *
-     *   display name: 'EmitterClaimId'
+     *   display name: 'EntityId'
      */
-    readonly emitterClaimId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EmitterId'
-     */
-    readonly emitterId: $PropType['string'] | undefined;
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -77,9 +83,15 @@ export namespace MioVerificationRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsApproved'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isApproved: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -101,21 +113,21 @@ export namespace MioVerificationRecord {
     /**
      *   property status: active
      *
-     *   display name: 'VerificationId'
-     */
-    readonly verificationId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'VerificationResult'
      */
     readonly verificationResult: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'VerifiedAt'
+     *   display name: 'VerificationTimestamp'
      */
-    readonly verifiedAt: $PropType['timestamp'] | undefined;
+    readonly verificationTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedEmitterId'
+     */
+    readonly verifiedEmitterId: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -137,16 +149,16 @@ export interface MioVerificationRecord extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'MioVerificationRecord';
-  primaryKeyApiName: 'verificationId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: MioVerificationRecord.ObjectSet;
     props: MioVerificationRecord.Props;
     linksType: MioVerificationRecord.Links;
     strictProps: MioVerificationRecord.StrictProps;
-    requiredProps: 'verificationId';
+    requiredProps: 'entityId';
     apiName: 'MioVerificationRecord';
-    description: "A record from the mio verify (§9) process, confirming that claim emitters' outputs are valid and eligible for reward proposals.";
+    description: 'A verification record produced by the mio verify process (§9), confirming claim validity and producing reward proposals.';
     displayName: 'Mio Verification Record';
     icon: {
       type: 'blueprint';
@@ -155,19 +167,30 @@ export interface MioVerificationRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      verificationRecord: $ObjectMetadata.Link<OrgFlowrateDigest, true>;
-      verificationRecords: $ObjectMetadata.Link<ClaimEmitter, false>;
+      verifiedEmitter: $ObjectMetadata.Link<ClaimEmitter, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'verificationId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CommitDagCid'
+       */
+      commitDagCid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -183,15 +206,9 @@ export interface MioVerificationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EmitterClaimId'
+       *   display name: 'EntityId'
        */
-      emitterClaimId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EmitterId'
-       */
-      emitterId: $PropertyDef<'string', 'nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -207,9 +224,15 @@ export interface MioVerificationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsApproved'
+       *   display name: 'OntologyVerificationState'
        */
-      isApproved: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -231,25 +254,25 @@ export interface MioVerificationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'VerificationId'
-       */
-      verificationId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'VerificationResult'
        */
       verificationResult: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'VerifiedAt'
+       *   display name: 'VerificationTimestamp'
        */
-      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      verificationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedEmitterId'
+       */
+      verifiedEmitterId: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.MioVerificationRecord';
     status: 'ACTIVE';
-    titleProperty: 'verificationId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -259,7 +282,7 @@ export const MioVerificationRecord = {
   type: 'object',
   apiName: 'MioVerificationRecord',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'verificationId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.MioVerificationRecord',

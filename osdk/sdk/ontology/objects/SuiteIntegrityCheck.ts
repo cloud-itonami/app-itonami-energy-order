@@ -17,36 +17,44 @@ import type {
 
 export namespace SuiteIntegrityCheck {
   export type PropertyKeys =
-    | 'checkTimestamp'
-    | 'commitDagCid'
+    | 'actorCount'
+    | 'canonicalTargetId'
+    | 'checkStatus'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
+    | 'executionTimestamp'
     | 'governanceStatus'
-    | 'integrityCheckId'
-    | 'isSuiteConsistent'
-    | 'resolvedCount'
-    | 'unrepresentableCount'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'violationCount';
 
   export interface Links {
-    readonly integrityCheck: OrgFlowrateDigest.ObjectSet;
+    readonly validatedDigest: $SingleLinkAccessor<OrgFlowrateDigest>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CheckTimestamp'
+     *   display name: 'ActorCount'
      */
-    readonly checkTimestamp: $PropType['timestamp'] | undefined;
+    readonly actorCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CommitDagCid'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly commitDagCid: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CheckStatus'
+     */
+    readonly checkStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -62,9 +70,21 @@ export namespace SuiteIntegrityCheck {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ExecutionTimestamp'
+     */
+    readonly executionTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +94,15 @@ export namespace SuiteIntegrityCheck {
     /**
      *   property status: active
      *
-     *   display name: 'IntegrityCheckId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly integrityCheckId: $PropType['string'];
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsSuiteConsistent'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly isSuiteConsistent: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ResolvedCount'
-     */
-    readonly resolvedCount: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'UnrepresentableCount'
-     */
-    readonly unrepresentableCount: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -107,6 +115,12 @@ export namespace SuiteIntegrityCheck {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ViolationCount'
+     */
+    readonly violationCount: $PropType['integer'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -128,16 +142,16 @@ export interface SuiteIntegrityCheck extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'SuiteIntegrityCheck';
-  primaryKeyApiName: 'integrityCheckId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: SuiteIntegrityCheck.ObjectSet;
     props: SuiteIntegrityCheck.Props;
     linksType: SuiteIntegrityCheck.Links;
     strictProps: SuiteIntegrityCheck.StrictProps;
-    requiredProps: 'integrityCheckId';
+    requiredProps: 'entityId';
     apiName: 'SuiteIntegrityCheck';
-    description: 'A suite-wide integrity check run by validate.cljc, proving that every :unrepresentable artifact is accounted for and the Energy Order state is consistent.';
+    description: 'An integrity check record validating conformance of the full Energy Order Protocol suite across all actors.';
     displayName: 'Suite Integrity Check';
     icon: {
       type: 'blueprint';
@@ -146,30 +160,36 @@ export interface SuiteIntegrityCheck extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      integrityCheck: $ObjectMetadata.Link<OrgFlowrateDigest, true>;
+      validatedDigest: $ObjectMetadata.Link<OrgFlowrateDigest, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'integrityCheckId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CheckTimestamp'
+       *   display name: 'ActorCount'
        */
-      checkTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      actorCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CommitDagCid'
+       *   display name: 'CanonicalTargetId'
        */
-      commitDagCid: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CheckStatus'
+       */
+      checkStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,9 +205,21 @@ export interface SuiteIntegrityCheck extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ExecutionTimestamp'
+       */
+      executionTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +229,15 @@ export interface SuiteIntegrityCheck extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IntegrityCheckId'
+       *   display name: 'OntologyVerificationState'
        */
-      integrityCheckId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsSuiteConsistent'
+       *   display name: 'RepositoryAnchorId'
        */
-      isSuiteConsistent: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ResolvedCount'
-       */
-      resolvedCount: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'UnrepresentableCount'
-       */
-      unrepresentableCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,10 +250,16 @@ export interface SuiteIntegrityCheck extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ViolationCount'
+       */
+      violationCount: $PropertyDef<'integer', 'nullable', 'single'>;
     };
     rid: 'ri.SuiteIntegrityCheck';
     status: 'ACTIVE';
-    titleProperty: 'integrityCheckId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +269,7 @@ export const SuiteIntegrityCheck = {
   type: 'object',
   apiName: 'SuiteIntegrityCheck',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'integrityCheckId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.SuiteIntegrityCheck',

@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { OrgFlowrateDigest } from './OrgFlowrateDigest.js';
+import type { ClaimEmitter } from './ClaimEmitter.js';
 import type { FlowClassBreakdown } from './FlowClassBreakdown.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -18,26 +18,40 @@ import type {
 
 export namespace FlowLegContribution {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'contentAddress'
     | 'createdAt'
-    | 'digestId'
     | 'egressPermitted'
-    | 'emitterCount'
+    | 'emissionTimestamp'
+    | 'entityId'
     | 'executionMode'
     | 'flowClass'
-    | 'flowrateContribution'
+    | 'flowVolume'
     | 'governanceStatus'
-    | 'lastUpdated'
-    | 'legId'
-    | 'legLabel'
+    | 'legIndex'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly flowClassBreakdown: FlowClassBreakdown.ObjectSet;
-    readonly legContributions: $SingleLinkAccessor<OrgFlowrateDigest>;
+    readonly contributingLegs: FlowClassBreakdown.ObjectSet;
+    readonly emittingEmitter: $SingleLinkAccessor<ClaimEmitter>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ContentAddress'
+     */
+    readonly contentAddress: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -47,21 +61,21 @@ export namespace FlowLegContribution {
     /**
      *   property status: active
      *
-     *   display name: 'DigestId'
-     */
-    readonly digestId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'EmitterCount'
+     *   display name: 'EmissionTimestamp'
      */
-    readonly emitterCount: $PropType['integer'] | undefined;
+    readonly emissionTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -77,9 +91,9 @@ export namespace FlowLegContribution {
     /**
      *   property status: active
      *
-     *   display name: 'FlowrateContribution'
+     *   display name: 'FlowVolume'
      */
-    readonly flowrateContribution: $PropType['double'] | undefined;
+    readonly flowVolume: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -89,21 +103,21 @@ export namespace FlowLegContribution {
     /**
      *   property status: active
      *
-     *   display name: 'LastUpdated'
+     *   display name: 'LegIndex'
      */
-    readonly lastUpdated: $PropType['timestamp'] | undefined;
+    readonly legIndex: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LegId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly legId: $PropType['string'];
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LegLabel'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly legLabel: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,16 +151,16 @@ export interface FlowLegContribution extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'FlowLegContribution';
-  primaryKeyApiName: 'legId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: FlowLegContribution.ObjectSet;
     props: FlowLegContribution.Props;
     linksType: FlowLegContribution.Links;
     strictProps: FlowLegContribution.StrictProps;
-    requiredProps: 'legId';
+    requiredProps: 'entityId';
     apiName: 'FlowLegContribution';
-    description: "A single leg's contribution to the org Flowrate, representing one actor's ordered useful-flow output within the Energy Order Protocol.";
+    description: 'A single leg of flow contribution from a claim emitter, representing ordered useful flow rather than consumed energy.';
     displayName: 'Flow Leg Contribution';
     icon: {
       type: 'blueprint';
@@ -155,19 +169,31 @@ export interface FlowLegContribution extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      flowClassBreakdown: $ObjectMetadata.Link<FlowClassBreakdown, true>;
-      legContributions: $ObjectMetadata.Link<OrgFlowrateDigest, false>;
+      contributingLegs: $ObjectMetadata.Link<FlowClassBreakdown, true>;
+      emittingEmitter: $ObjectMetadata.Link<ClaimEmitter, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'legId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ContentAddress'
+       */
+      contentAddress: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -177,21 +203,21 @@ export interface FlowLegContribution extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DigestId'
-       */
-      digestId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EmitterCount'
+       *   display name: 'EmissionTimestamp'
        */
-      emitterCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      emissionTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -207,9 +233,9 @@ export interface FlowLegContribution extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FlowrateContribution'
+       *   display name: 'FlowVolume'
        */
-      flowrateContribution: $PropertyDef<'double', 'nullable', 'single'>;
+      flowVolume: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -219,21 +245,21 @@ export interface FlowLegContribution extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastUpdated'
+       *   display name: 'LegIndex'
        */
-      lastUpdated: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      legIndex: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LegId'
+       *   display name: 'OntologyVerificationState'
        */
-      legId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LegLabel'
+       *   display name: 'RepositoryAnchorId'
        */
-      legLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -249,7 +275,7 @@ export interface FlowLegContribution extends $ObjectTypeDefinition {
     };
     rid: 'ri.FlowLegContribution';
     status: 'ACTIVE';
-    titleProperty: 'legId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -259,7 +285,7 @@ export const FlowLegContribution = {
   type: 'object',
   apiName: 'FlowLegContribution',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'legId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.FlowLegContribution',

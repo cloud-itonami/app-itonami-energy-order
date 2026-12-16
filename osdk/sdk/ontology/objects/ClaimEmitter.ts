@@ -1,7 +1,10 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { FlowLegContribution } from './FlowLegContribution.js';
 import type { MioVerificationRecord } from './MioVerificationRecord.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +20,41 @@ import type {
 
 export namespace ClaimEmitter {
   export type PropertyKeys =
+    | 'active'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'emitterId'
     | 'emitterLabel'
+    | 'entityId'
     | 'executionMode'
-    | 'firstClaimAt'
+    | 'flowClassAffinity'
     | 'governanceStatus'
-    | 'isActive'
-    | 'totalClaimsEmitted'
-    | 'totalVerifiedFlow'
+    | 'ontologyVerificationState'
+    | 'registrationTimestamp'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly claimEmitter: MioVerificationRecord.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly emittedLegs: FlowLegContribution.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly verificationRecords: MioVerificationRecord.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'Active'
+     */
+    readonly active: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -50,15 +70,15 @@ export namespace ClaimEmitter {
     /**
      *   property status: active
      *
-     *   display name: 'EmitterId'
-     */
-    readonly emitterId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'EmitterLabel'
      */
     readonly emitterLabel: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -68,9 +88,9 @@ export namespace ClaimEmitter {
     /**
      *   property status: active
      *
-     *   display name: 'FirstClaimAt'
+     *   display name: 'FlowClassAffinity'
      */
-    readonly firstClaimAt: $PropType['timestamp'] | undefined;
+    readonly flowClassAffinity: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +100,21 @@ export namespace ClaimEmitter {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TotalClaimsEmitted'
+     *   display name: 'RegistrationTimestamp'
      */
-    readonly totalClaimsEmitted: $PropType['integer'] | undefined;
+    readonly registrationTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TotalVerifiedFlow'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly totalVerifiedFlow: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +148,16 @@ export interface ClaimEmitter extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'ClaimEmitter';
-  primaryKeyApiName: 'emitterId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: ClaimEmitter.ObjectSet;
     props: ClaimEmitter.Props;
     linksType: ClaimEmitter.Links;
     strictProps: ClaimEmitter.StrictProps;
-    requiredProps: 'emitterId';
+    requiredProps: 'entityId';
     apiName: 'ClaimEmitter';
-    description: 'An actor or process that emits claims of useful-flow output within the Energy Order Protocol, subject to mio verification.';
+    description: 'An actor that emits proof-of-work claims about useful flow contributions within the Energy Order Protocol.';
     displayName: 'Claim Emitter';
     icon: {
       type: 'blueprint';
@@ -146,18 +166,33 @@ export interface ClaimEmitter extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      claimEmitter: $ObjectMetadata.Link<MioVerificationRecord, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      emittedLegs: $ObjectMetadata.Link<FlowLegContribution, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      verificationRecords: $ObjectMetadata.Link<MioVerificationRecord, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'emitterId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'Active'
+       */
+      active: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,15 +208,15 @@ export interface ClaimEmitter extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EmitterId'
-       */
-      emitterId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EmitterLabel'
        */
       emitterLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,9 +226,9 @@ export interface ClaimEmitter extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FirstClaimAt'
+       *   display name: 'FlowClassAffinity'
        */
-      firstClaimAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      flowClassAffinity: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +238,21 @@ export interface ClaimEmitter extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'OntologyVerificationState'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TotalClaimsEmitted'
+       *   display name: 'RegistrationTimestamp'
        */
-      totalClaimsEmitted: $PropertyDef<'integer', 'nullable', 'single'>;
+      registrationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TotalVerifiedFlow'
+       *   display name: 'RepositoryAnchorId'
        */
-      totalVerifiedFlow: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +268,7 @@ export interface ClaimEmitter extends $ObjectTypeDefinition {
     };
     rid: 'ri.ClaimEmitter';
     status: 'ACTIVE';
-    titleProperty: 'emitterId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +278,7 @@ export const ClaimEmitter = {
   type: 'object',
   apiName: 'ClaimEmitter',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'emitterId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.ClaimEmitter',

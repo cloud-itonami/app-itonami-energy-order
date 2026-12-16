@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerClaimEmitter {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    active: {
+      displayName: 'Active';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -23,14 +35,14 @@ export namespace registerClaimEmitter {
       nullable: false;
       type: 'boolean';
     };
-    emitterId: {
-      displayName: 'EmitterId';
+    emitterLabel: {
+      displayName: 'EmitterLabel';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    emitterLabel: {
-      displayName: 'EmitterLabel';
+    entityId: {
+      displayName: 'EntityId';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -41,11 +53,11 @@ export namespace registerClaimEmitter {
       nullable: false;
       type: 'string';
     };
-    firstClaimAt: {
-      displayName: 'FirstClaimAt';
+    flowClassAffinity: {
+      displayName: 'FlowClassAffinity';
       multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
+      nullable: false;
+      type: 'string';
     };
     governanceStatus: {
       displayName: 'GovernanceStatus';
@@ -53,23 +65,23 @@ export namespace registerClaimEmitter {
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    totalClaimsEmitted: {
-      displayName: 'TotalClaimsEmitted';
+    registrationTimestamp: {
+      displayName: 'RegistrationTimestamp';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'timestamp';
     };
-    totalVerifiedFlow: {
-      displayName: 'TotalVerifiedFlow';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
-      type: 'double';
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,28 +98,32 @@ export namespace registerClaimEmitter {
   };
 
   /**
-   * Registers a new claim emitter actor into the Energy Order Protocol, enabling it to emit useful-flow claims subject to mio verification.
+   * Registers a new claim emitter into the Energy Order Protocol with its flow class affinity and activation status.
    */
   export interface Params {
+    readonly active?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly emitterId: ActionParam.PrimitiveType<'string'>;
-
     readonly emitterLabel: ActionParam.PrimitiveType<'string'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly firstClaimAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly flowClassAffinity: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly totalClaimsEmitted: ActionParam.PrimitiveType<'integer'>;
+    readonly registrationTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly totalVerifiedFlow: ActionParam.PrimitiveType<'double'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace registerClaimEmitter {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers a new claim emitter actor into the Energy Order Protocol, enabling it to emit useful-flow claims subject to mio verification.
+     * Registers a new claim emitter into the Energy Order Protocol with its flow class affinity and activation status.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerClaimEmitter.Params,
@@ -132,29 +148,31 @@ export namespace registerClaimEmitter {
 }
 
 /**
- * Registers a new claim emitter actor into the Energy Order Protocol, enabling it to emit useful-flow claims subject to mio verification.
+ * Registers a new claim emitter into the Energy Order Protocol with its flow class affinity and activation status.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"boolean">} [active]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} emitterId
  * @param {ActionParam.PrimitiveType<"string">} emitterLabel
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"timestamp">} [firstClaimAt]
+ * @param {ActionParam.PrimitiveType<"string">} flowClassAffinity
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
- * @param {ActionParam.PrimitiveType<"integer">} totalClaimsEmitted
- * @param {ActionParam.PrimitiveType<"double">} totalVerifiedFlow
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} registrationTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerClaimEmitter extends ActionDefinition<registerClaimEmitter.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerClaimEmitter';
-    description: 'Registers a new claim emitter actor into the Energy Order Protocol, enabling it to emit useful-flow claims subject to mio verification.';
+    description: 'Registers a new claim emitter into the Energy Order Protocol with its flow class affinity and activation status.';
     displayName: 'Register Claim Emitter';
     modifiedEntities: {
       ClaimEmitter: {

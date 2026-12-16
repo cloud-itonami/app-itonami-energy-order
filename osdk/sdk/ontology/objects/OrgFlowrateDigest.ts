@@ -1,9 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { FlowLegContribution } from './FlowLegContribution.js';
+import type { FlowClassBreakdown } from './FlowClassBreakdown.js';
 import type { SuiteIntegrityCheck } from './SuiteIntegrityCheck.js';
-import type { MioVerificationRecord } from './MioVerificationRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,40 +18,46 @@ import type {
 
 export namespace OrgFlowrateDigest {
   export type PropertyKeys =
-    | 'advisoryMoyaiRewardTotal'
-    | 'commitDagCid'
+    | 'advisoryMoyaiTotal'
+    | 'canonicalTargetId'
+    | 'computationTimestamp'
     | 'createdAt'
-    | 'digestId'
-    | 'digestTimestamp'
+    | 'digestCid'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'integrityCheckId'
-    | 'isVerified'
+    | 'ontologyVerificationState'
     | 'orgFlowrateTotal'
+    | 'repositoryAnchorId'
+    | 'totalLegCount'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'verificationId';
+    | 'validationDigest';
 
   export interface Links {
-    readonly orgDigest: FlowLegContribution.ObjectSet;
-    readonly rewardProposals: $SingleLinkAccessor<MioVerificationRecord>;
-    readonly validatedDigests: $SingleLinkAccessor<SuiteIntegrityCheck>;
+    readonly digestRecord: $SingleLinkAccessor<FlowClassBreakdown>;
+    readonly integrityChecks: SuiteIntegrityCheck.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AdvisoryMoyaiRewardTotal'
+     *   display name: 'AdvisoryMoyaiTotal'
      */
-    readonly advisoryMoyaiRewardTotal: $PropType['double'] | undefined;
+    readonly advisoryMoyaiTotal: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CommitDagCid'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly commitDagCid: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ComputationTimestamp'
+     */
+    readonly computationTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -62,21 +67,21 @@ export namespace OrgFlowrateDigest {
     /**
      *   property status: active
      *
-     *   display name: 'DigestId'
+     *   display name: 'DigestCid'
      */
-    readonly digestId: $PropType['string'];
-    /**
-     *   property status: active
-     *
-     *   display name: 'DigestTimestamp'
-     */
-    readonly digestTimestamp: $PropType['timestamp'] | undefined;
+    readonly digestCid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -92,21 +97,27 @@ export namespace OrgFlowrateDigest {
     /**
      *   property status: active
      *
-     *   display name: 'IntegrityCheckId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly integrityCheckId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'IsVerified'
-     */
-    readonly isVerified: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'OrgFlowrateTotal'
      */
     readonly orgFlowrateTotal: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TotalLegCount'
+     */
+    readonly totalLegCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -119,12 +130,6 @@ export namespace OrgFlowrateDigest {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'VerificationId'
-     */
-    readonly verificationId: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -146,16 +151,16 @@ export interface OrgFlowrateDigest extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'OrgFlowrateDigest';
-  primaryKeyApiName: 'digestId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: OrgFlowrateDigest.ObjectSet;
     props: OrgFlowrateDigest.Props;
     linksType: OrgFlowrateDigest.Links;
     strictProps: OrgFlowrateDigest.StrictProps;
-    requiredProps: 'digestId';
+    requiredProps: 'entityId';
     apiName: 'OrgFlowrateDigest';
-    description: 'The unified org-wide Energy Order picture: verified useful-flow total, per-leg contributions, per-class breakdown, and the advisory moyai reward total, content-addressed via the sh';
+    description: 'The org-level flowrate digest representing verified useful-flow total, per-leg contributions, per-class breakdown, and advisory moyai reward total.';
     displayName: 'Org Flowrate Digest';
     icon: {
       type: 'blueprint';
@@ -164,32 +169,37 @@ export interface OrgFlowrateDigest extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      orgDigest: $ObjectMetadata.Link<FlowLegContribution, true>;
-      rewardProposals: $ObjectMetadata.Link<MioVerificationRecord, false>;
-      validatedDigests: $ObjectMetadata.Link<SuiteIntegrityCheck, false>;
+      digestRecord: $ObjectMetadata.Link<FlowClassBreakdown, false>;
+      integrityChecks: $ObjectMetadata.Link<SuiteIntegrityCheck, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'digestId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AdvisoryMoyaiRewardTotal'
+       *   display name: 'AdvisoryMoyaiTotal'
        */
-      advisoryMoyaiRewardTotal: $PropertyDef<'double', 'nullable', 'single'>;
+      advisoryMoyaiTotal: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CommitDagCid'
+       *   display name: 'CanonicalTargetId'
        */
-      commitDagCid: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ComputationTimestamp'
+       */
+      computationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -199,21 +209,21 @@ export interface OrgFlowrateDigest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DigestId'
+       *   display name: 'DigestCid'
        */
-      digestId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DigestTimestamp'
-       */
-      digestTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      digestCid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -229,21 +239,27 @@ export interface OrgFlowrateDigest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IntegrityCheckId'
+       *   display name: 'OntologyVerificationState'
        */
-      integrityCheckId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'IsVerified'
-       */
-      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'OrgFlowrateTotal'
        */
       orgFlowrateTotal: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TotalLegCount'
+       */
+      totalLegCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -256,16 +272,10 @@ export interface OrgFlowrateDigest extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'VerificationId'
-       */
-      verificationId: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.OrgFlowrateDigest';
     status: 'ACTIVE';
-    titleProperty: 'digestId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -275,7 +285,7 @@ export const OrgFlowrateDigest = {
   type: 'object',
   apiName: 'OrgFlowrateDigest',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'digestId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.OrgFlowrateDigest',
