@@ -11,16 +11,22 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace runSuiteIntegrityCheck {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    checkTimestamp: {
-      displayName: 'CheckTimestamp';
+    actorCount: {
+      displayName: 'ActorCount';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
+      type: 'integer';
     };
-    commitDagCid: {
-      displayName: 'CommitDagCid';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
+      type: 'string';
+    };
+    checkStatus: {
+      displayName: 'CheckStatus';
+      multiplicity: false;
+      nullable: false;
       type: 'string';
     };
     createdAt: {
@@ -35,11 +41,23 @@ export namespace runSuiteIntegrityCheck {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    executionTimestamp: {
+      displayName: 'ExecutionTimestamp';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
     };
     governanceStatus: {
       displayName: 'GovernanceStatus';
@@ -47,29 +65,17 @@ export namespace runSuiteIntegrityCheck {
       nullable: false;
       type: 'string';
     };
-    integrityCheckId: {
-      displayName: 'IntegrityCheckId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    isSuiteConsistent: {
-      displayName: 'IsSuiteConsistent';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    resolvedCount: {
-      displayName: 'ResolvedCount';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
-    unrepresentableCount: {
-      displayName: 'UnrepresentableCount';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -83,41 +89,51 @@ export namespace runSuiteIntegrityCheck {
       nullable: false;
       type: 'string';
     };
+    violationCount: {
+      displayName: 'ViolationCount';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
   };
 
   /**
-   * Executes the suite-wide integrity checker (validate.cljc) to prove every :unrepresentable artifact is accounted for and the Energy Order state is consistent.
+   * Validates conformance of the full Energy Order Protocol suite across all five actors and produces an integrity check record.
    */
   export interface Params {
-    readonly checkTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+    readonly actorCount: ActionParam.PrimitiveType<'integer'>;
 
-    readonly commitDagCid?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly checkStatus: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
+
+    readonly executionTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly integrityCheckId: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly isSuiteConsistent?: ActionParam.PrimitiveType<'boolean'> | null;
-
-    readonly resolvedCount: ActionParam.PrimitiveType<'integer'>;
-
-    readonly unrepresentableCount: ActionParam.PrimitiveType<'integer'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly violationCount: ActionParam.PrimitiveType<'integer'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Executes the suite-wide integrity checker (validate.cljc) to prove every :unrepresentable artifact is accounted for and the Energy Order state is consistent.
+     * Validates conformance of the full Energy Order Protocol suite across all five actors and produces an integrity check record.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: runSuiteIntegrityCheck.Params,
@@ -132,29 +148,31 @@ export namespace runSuiteIntegrityCheck {
 }
 
 /**
- * Executes the suite-wide integrity checker (validate.cljc) to prove every :unrepresentable artifact is accounted for and the Energy Order state is consistent.
+ * Validates conformance of the full Energy Order Protocol suite across all five actors and produces an integrity check record.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} checkTimestamp
- * @param {ActionParam.PrimitiveType<"string">} [commitDagCid]
+ * @param {ActionParam.PrimitiveType<"integer">} actorCount
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} checkStatus
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"timestamp">} [executionTimestamp]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} integrityCheckId
- * @param {ActionParam.PrimitiveType<"boolean">} [isSuiteConsistent]
- * @param {ActionParam.PrimitiveType<"integer">} resolvedCount
- * @param {ActionParam.PrimitiveType<"integer">} unrepresentableCount
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"integer">} violationCount
  */
 export interface runSuiteIntegrityCheck extends ActionDefinition<runSuiteIntegrityCheck.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'runSuiteIntegrityCheck';
-    description: 'Executes the suite-wide integrity checker (validate.cljc) to prove every :unrepresentable artifact is accounted for and the Energy Order state is consistent.';
+    description: 'Validates conformance of the full Energy Order Protocol suite across all five actors and produces an integrity check record.';
     displayName: 'Run Suite Integrity Check';
     modifiedEntities: {
       SuiteIntegrityCheck: {

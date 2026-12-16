@@ -11,17 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace computeOrgFlowrateDigest {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    advisoryMoyaiRewardTotal: {
-      displayName: 'AdvisoryMoyaiRewardTotal';
+    advisoryMoyaiTotal: {
+      displayName: 'AdvisoryMoyaiTotal';
       multiplicity: false;
       nullable: false;
       type: 'double';
     };
-    commitDagCid: {
-      displayName: 'CommitDagCid';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
+    };
+    computationTimestamp: {
+      displayName: 'ComputationTimestamp';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -29,23 +35,23 @@ export namespace computeOrgFlowrateDigest {
       nullable: false;
       type: 'timestamp';
     };
-    digestId: {
-      displayName: 'DigestId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    digestTimestamp: {
-      displayName: 'DigestTimestamp';
+    digestCid: {
+      displayName: 'DigestCid';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -59,23 +65,29 @@ export namespace computeOrgFlowrateDigest {
       nullable: false;
       type: 'string';
     };
-    integrityCheckId: {
-      displayName: 'IntegrityCheckId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
-    };
-    isVerified: {
-      displayName: 'IsVerified';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
     };
     orgFlowrateTotal: {
       displayName: 'OrgFlowrateTotal';
       multiplicity: false;
       nullable: false;
       type: 'double';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    totalLegCount: {
+      displayName: 'TotalLegCount';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -89,51 +101,47 @@ export namespace computeOrgFlowrateDigest {
       nullable: false;
       type: 'string';
     };
-    verificationId: {
-      displayName: 'VerificationId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
   };
 
   /**
-   * Runs the full digest pipeline once, composing all five actors into the unified Energy Order picture: org Flowrate, per-leg contributions, per-class breakdown, and advisory moyai re
+   * Runs the full pipeline once to render the unified Energy Order picture: org Flowrate, per-leg contributions, per-class breakdown, and advisory moyai reward total.
    */
   export interface Params {
-    readonly advisoryMoyaiRewardTotal: ActionParam.PrimitiveType<'double'>;
+    readonly advisoryMoyaiTotal: ActionParam.PrimitiveType<'double'>;
 
-    readonly commitDagCid: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly computationTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly digestId: ActionParam.PrimitiveType<'string'>;
-
-    readonly digestTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly digestCid?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly integrityCheckId?: ActionParam.PrimitiveType<'string'> | null;
-
-    readonly isVerified?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly orgFlowrateTotal: ActionParam.PrimitiveType<'double'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly totalLegCount: ActionParam.PrimitiveType<'integer'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly verificationId?: ActionParam.PrimitiveType<'string'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Runs the full digest pipeline once, composing all five actors into the unified Energy Order picture: org Flowrate, per-leg contributions, per-class breakdown, and advisory moyai re
+     * Runs the full pipeline once to render the unified Energy Order picture: org Flowrate, per-leg contributions, per-class breakdown, and advisory moyai reward total.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: computeOrgFlowrateDigest.Params,
@@ -148,31 +156,32 @@ export namespace computeOrgFlowrateDigest {
 }
 
 /**
- * Runs the full digest pipeline once, composing all five actors into the unified Energy Order picture: org Flowrate, per-leg contributions, per-class breakdown, and advisory moyai re
+ * Runs the full pipeline once to render the unified Energy Order picture: org Flowrate, per-leg contributions, per-class breakdown, and advisory moyai reward total.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"double">} advisoryMoyaiRewardTotal
- * @param {ActionParam.PrimitiveType<"string">} commitDagCid
+ * @param {ActionParam.PrimitiveType<"double">} advisoryMoyaiTotal
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [computationTimestamp]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} digestId
- * @param {ActionParam.PrimitiveType<"timestamp">} [digestTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [digestCid]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [integrityCheckId]
- * @param {ActionParam.PrimitiveType<"boolean">} [isVerified]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"double">} orgFlowrateTotal
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} totalLegCount
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} [verificationId]
  */
 export interface computeOrgFlowrateDigest extends ActionDefinition<computeOrgFlowrateDigest.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'computeOrgFlowrateDigest';
-    description: 'Runs the full digest pipeline once, composing all five actors into the unified Energy Order picture: org Flowrate, per-leg contributions, per-class breakdown, and advisory moyai re';
+    description: 'Runs the full pipeline once to render the unified Energy Order picture: org Flowrate, per-leg contributions, per-class breakdown, and advisory moyai reward total.';
     displayName: 'Compute Org Flowrate Digest';
     modifiedEntities: {
       OrgFlowrateDigest: {

@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { FlowLegContribution } from './FlowLegContribution.js';
+import type { OrgFlowrateDigest } from './OrgFlowrateDigest.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,42 +18,33 @@ import type {
 
 export namespace FlowClassBreakdown {
   export type PropertyKeys =
-    | 'breakdownId'
-    | 'classFlowrate'
-    | 'classPercentage'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'digestCid'
     | 'egressPermitted'
+    | 'emitterCount'
+    | 'entityId'
     | 'executionMode'
     | 'flowClassName'
     | 'governanceStatus'
-    | 'legCount'
-    | 'legId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'totalFlowVolume'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly contributingLegs: $SingleLinkAccessor<FlowLegContribution>;
+    readonly breakdownRecord: $SingleLinkAccessor<FlowLegContribution>;
+    readonly contributingBreakdowns: OrgFlowrateDigest.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BreakdownId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly breakdownId: $PropType['string'];
-    /**
-     *   property status: active
-     *
-     *   display name: 'ClassFlowrate'
-     */
-    readonly classFlowrate: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ClassPercentage'
-     */
-    readonly classPercentage: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -62,9 +54,27 @@ export namespace FlowClassBreakdown {
     /**
      *   property status: active
      *
+     *   display name: 'DigestCid'
+     */
+    readonly digestCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EmitterCount'
+     */
+    readonly emitterCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -86,15 +96,21 @@ export namespace FlowClassBreakdown {
     /**
      *   property status: active
      *
-     *   display name: 'LegCount'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly legCount: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LegId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly legId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TotalFlowVolume'
+     */
+    readonly totalFlowVolume: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +144,16 @@ export interface FlowClassBreakdown extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'FlowClassBreakdown';
-  primaryKeyApiName: 'breakdownId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: FlowClassBreakdown.ObjectSet;
     props: FlowClassBreakdown.Props;
     linksType: FlowClassBreakdown.Links;
     strictProps: FlowClassBreakdown.StrictProps;
-    requiredProps: 'breakdownId';
+    requiredProps: 'entityId';
     apiName: 'FlowClassBreakdown';
-    description: 'Breakdown of org Flowrate by flow class, used in the digest to show how useful flow distributes across categories.';
+    description: 'Aggregated breakdown of flow contributions organized by flow class across all emitters.';
     displayName: 'Flow Class Breakdown';
     icon: {
       type: 'blueprint';
@@ -146,36 +162,25 @@ export interface FlowClassBreakdown extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      contributingLegs: $ObjectMetadata.Link<FlowLegContribution, false>;
+      breakdownRecord: $ObjectMetadata.Link<FlowLegContribution, false>;
+      contributingBreakdowns: $ObjectMetadata.Link<OrgFlowrateDigest, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'breakdownId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'BreakdownId'
+       *   display name: 'CanonicalTargetId'
        */
-      breakdownId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ClassFlowrate'
-       */
-      classFlowrate: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ClassPercentage'
-       */
-      classPercentage: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,9 +190,27 @@ export interface FlowClassBreakdown extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'DigestCid'
+       */
+      digestCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EmitterCount'
+       */
+      emitterCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +232,21 @@ export interface FlowClassBreakdown extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LegCount'
+       *   display name: 'OntologyVerificationState'
        */
-      legCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LegId'
+       *   display name: 'RepositoryAnchorId'
        */
-      legId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TotalFlowVolume'
+       */
+      totalFlowVolume: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +262,7 @@ export interface FlowClassBreakdown extends $ObjectTypeDefinition {
     };
     rid: 'ri.FlowClassBreakdown';
     status: 'ACTIVE';
-    titleProperty: 'breakdownId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +272,7 @@ export const FlowClassBreakdown = {
   type: 'object',
   apiName: 'FlowClassBreakdown',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'breakdownId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.FlowClassBreakdown',

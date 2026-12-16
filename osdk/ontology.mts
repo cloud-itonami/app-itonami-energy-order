@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,76 +34,117 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-energy-order under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
-export const objOrgFlowrateDigest = defineObject({
-  apiName: "OrgFlowrateDigest",
-  displayName: "Org Flowrate Digest",
-  pluralDisplayName: "Org Flowrate Digests",
-  description: "The unified org-wide Energy Order picture: verified useful-flow total, per-leg contributions, per-class breakdown, and the advisory moyai reward total, content-addressed via the sh",
-  primaryKeyPropertyApiName: "digestId",
-  titlePropertyApiName: "digestId",
+export const objClaimEmitter = defineObject({
+  apiName: "ClaimEmitter",
+  displayName: "Claim Emitter",
+  pluralDisplayName: "Claim Emitters",
+  description: "An actor that emits proof-of-work claims about useful flow contributions within the Energy Order Protocol.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    digestId: str(),
-    orgFlowrateTotal: dbl(),
-    advisoryMoyaiRewardTotal: dbl(),
-    commitDagCid: str(),
-    digestTimestamp: ts(),
-    isVerified: bool(),
-    integrityCheckId: str(),
-    verificationId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entityId: str(),
+    emitterLabel: str(),
+    flowClassAffinity: str(),
+    registrationTimestamp: ts(),
+    active: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -110,22 +154,24 @@ export const objFlowLegContribution = defineObject({
   apiName: "FlowLegContribution",
   displayName: "Flow Leg Contribution",
   pluralDisplayName: "Flow Leg Contributions",
-  description: "A single leg's contribution to the org Flowrate, representing one actor's ordered useful-flow output within the Energy Order Protocol.",
-  primaryKeyPropertyApiName: "legId",
-  titlePropertyApiName: "legId",
+  description: "A single leg of flow contribution from a claim emitter, representing ordered useful flow rather than consumed energy.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    legId: str(),
-    legLabel: str(),
-    flowrateContribution: dbl(),
+    entityId: str(),
+    legIndex: int(),
+    flowVolume: dbl(),
     flowClass: str(),
-    emitterCount: int(),
-    lastUpdated: ts(),
-    digestId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    contentAddress: str(),
+    emissionTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -135,21 +181,23 @@ export const objFlowClassBreakdown = defineObject({
   apiName: "FlowClassBreakdown",
   displayName: "Flow Class Breakdown",
   pluralDisplayName: "Flow Class Breakdowns",
-  description: "Breakdown of org Flowrate by flow class, used in the digest to show how useful flow distributes across categories.",
-  primaryKeyPropertyApiName: "breakdownId",
-  titlePropertyApiName: "breakdownId",
+  description: "Aggregated breakdown of flow contributions organized by flow class across all emitters.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    breakdownId: str(),
+    entityId: str(),
     flowClassName: str(),
-    classFlowrate: dbl(),
-    classPercentage: dbl(),
-    legCount: int(),
-    legId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    totalFlowVolume: dbl(),
+    emitterCount: int(),
+    digestCid: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -159,22 +207,51 @@ export const objMioVerificationRecord = defineObject({
   apiName: "MioVerificationRecord",
   displayName: "Mio Verification Record",
   pluralDisplayName: "Mio Verification Records",
-  description: "A record from the mio verify (§9) process, confirming that claim emitters' outputs are valid and eligible for reward proposals.",
-  primaryKeyPropertyApiName: "verificationId",
-  titlePropertyApiName: "verificationId",
+  description: "A verification record produced by the mio verify process (§9), confirming claim validity and producing reward proposals.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    verificationId: str(),
-    emitterClaimId: str(),
+    entityId: str(),
+    verifiedEmitterId: str(),
     verificationResult: str(),
     rewardProposalAmount: dbl(),
-    verifiedAt: ts(),
-    isApproved: bool(),
-    emitterId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    verificationTimestamp: ts(),
+    commitDagCid: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objOrgFlowrateDigest = defineObject({
+  apiName: "OrgFlowrateDigest",
+  displayName: "Org Flowrate Digest",
+  pluralDisplayName: "Org Flowrate Digests",
+  description: "The org-level flowrate digest representing verified useful-flow total, per-leg contributions, per-class breakdown, and advisory moyai reward total.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    orgFlowrateTotal: dbl(),
+    totalLegCount: int(),
+    advisoryMoyaiTotal: dbl(),
+    digestCid: str(),
+    computationTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -184,86 +261,55 @@ export const objSuiteIntegrityCheck = defineObject({
   apiName: "SuiteIntegrityCheck",
   displayName: "Suite Integrity Check",
   pluralDisplayName: "Suite Integrity Checks",
-  description: "A suite-wide integrity check run by validate.cljc, proving that every :unrepresentable artifact is accounted for and the Energy Order state is consistent.",
-  primaryKeyPropertyApiName: "integrityCheckId",
-  titlePropertyApiName: "integrityCheckId",
+  description: "An integrity check record validating conformance of the full Energy Order Protocol suite across all actors.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    integrityCheckId: str(),
-    checkTimestamp: ts(),
-    unrepresentableCount: int(),
-    resolvedCount: int(),
-    isSuiteConsistent: bool(),
-    commitDagCid: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entityId: str(),
+    checkStatus: str(),
+    actorCount: int(),
+    violationCount: int(),
+    executionTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objClaimEmitter = defineObject({
-  apiName: "ClaimEmitter",
-  displayName: "Claim Emitter",
-  pluralDisplayName: "Claim Emitters",
-  description: "An actor or process that emits claims of useful-flow output within the Energy Order Protocol, subject to mio verification.",
-  primaryKeyPropertyApiName: "emitterId",
-  titlePropertyApiName: "emitterId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    emitterId: str(),
-    emitterLabel: str(),
-    totalClaimsEmitted: int(),
-    totalVerifiedFlow: dbl(),
-    firstClaimAt: ts(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const linkOrgDigestContainsLeg = defineLink({
-  apiName: "orgDigestContainsLeg",
+export const linkEmitsFlowLeg = defineLink({
+  apiName: "emitsFlowLeg",
   one: {
-    object: objOrgFlowrateDigest,
+    object: objClaimEmitter,
     metadata: {
-      apiName: "orgDigest",
-      displayName: "orgDigest",
-      pluralDisplayName: "orgDigest",
+      apiName: "emittedLegs",
+      displayName: "emittedLegs",
+      pluralDisplayName: "emittedLegs",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objFlowLegContribution,
     metadata: {
-      apiName: "legContributions",
-      displayName: "legContributions",
-      pluralDisplayName: "legContributions",
+      apiName: "emittingEmitter",
+      displayName: "emittingEmitter",
+      pluralDisplayName: "emittingEmitter",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "digestId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkLegContributesToClass = defineLink({
-  apiName: "legContributesToClass",
+export const linkAggregatesIntoBreakdown = defineLink({
+  apiName: "aggregatesIntoBreakdown",
   one: {
     object: objFlowLegContribution,
-    metadata: {
-      apiName: "flowClassBreakdown",
-      displayName: "flowClassBreakdown",
-      pluralDisplayName: "flowClassBreakdown",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objFlowClassBreakdown,
     metadata: {
       apiName: "contributingLegs",
       displayName: "contributingLegs",
@@ -271,22 +317,22 @@ export const linkLegContributesToClass = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "legId",
-});
-
-export const linkEmitterClaimVerifiedBy = defineLink({
-  apiName: "emitterClaimVerifiedBy",
-  one: {
-    object: objClaimEmitter,
+  toMany: {
+    object: objFlowClassBreakdown,
     metadata: {
-      apiName: "claimEmitter",
-      displayName: "claimEmitter",
-      pluralDisplayName: "claimEmitter",
+      apiName: "breakdownRecord",
+      displayName: "breakdownRecord",
+      pluralDisplayName: "breakdownRecord",
       visibility: "NORMAL",
     },
   },
-  toMany: {
-    object: objMioVerificationRecord,
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkVerifiedByRecord = defineLink({
+  apiName: "verifiedByRecord",
+  one: {
+    object: objClaimEmitter,
     metadata: {
       apiName: "verificationRecords",
       displayName: "verificationRecords",
@@ -294,66 +340,140 @@ export const linkEmitterClaimVerifiedBy = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "emitterId",
-});
-
-export const linkIntegrityCheckValidatesDigest = defineLink({
-  apiName: "integrityCheckValidatesDigest",
-  one: {
-    object: objSuiteIntegrityCheck,
-    metadata: {
-      apiName: "integrityCheck",
-      displayName: "integrityCheck",
-      pluralDisplayName: "integrityCheck",
-      visibility: "NORMAL",
-    },
-  },
   toMany: {
-    object: objOrgFlowrateDigest,
-    metadata: {
-      apiName: "validatedDigests",
-      displayName: "validatedDigests",
-      pluralDisplayName: "validatedDigests",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "integrityCheckId",
-});
-
-export const linkVerificationFeedsRewardDigest = defineLink({
-  apiName: "verificationFeedsRewardDigest",
-  one: {
     object: objMioVerificationRecord,
     metadata: {
-      apiName: "verificationRecord",
-      displayName: "verificationRecord",
-      pluralDisplayName: "verificationRecord",
+      apiName: "verifiedEmitter",
+      displayName: "verifiedEmitter",
+      pluralDisplayName: "verifiedEmitter",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkFeedsIntoDigest = defineLink({
+  apiName: "feedsIntoDigest",
+  one: {
+    object: objFlowClassBreakdown,
+    metadata: {
+      apiName: "contributingBreakdowns",
+      displayName: "contributingBreakdowns",
+      pluralDisplayName: "contributingBreakdowns",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objOrgFlowrateDigest,
     metadata: {
-      apiName: "rewardProposals",
-      displayName: "rewardProposals",
-      pluralDisplayName: "rewardProposals",
+      apiName: "digestRecord",
+      displayName: "digestRecord",
+      pluralDisplayName: "digestRecord",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "verificationId",
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkValidatedByIntegrityCheck = defineLink({
+  apiName: "validatedByIntegrityCheck",
+  one: {
+    object: objOrgFlowrateDigest,
+    metadata: {
+      apiName: "integrityChecks",
+      displayName: "integrityChecks",
+      pluralDisplayName: "integrityChecks",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSuiteIntegrityCheck,
+    metadata: {
+      apiName: "validatedDigest",
+      displayName: "validatedDigest",
+      pluralDisplayName: "validatedDigest",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "energyOrderProtocolToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "energyOrderProtocolGovernedRecords",
+      displayName: "energyOrderProtocolGovernedRecords",
+      pluralDisplayName: "energyOrderProtocolGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objClaimEmitter,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "energyOrderProtocolToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "energyOrderProtocolDomainItems",
+      displayName: "energyOrderProtocolDomainItems",
+      pluralDisplayName: "energyOrderProtocolDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objClaimEmitter,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionRegisterClaimEmitter = defineCreateObjectAction({
+  objectType: objClaimEmitter,
+  apiName: "register-claim-emitter",
+  displayName: "Register Claim Emitter",
+  description: "Registers a new claim emitter into the Energy Order Protocol with its flow class affinity and activation status.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    emitterLabel: reqStr(),
+    flowClassAffinity: reqStr(),
+    registrationTimestamp: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
 });
 
 export const actionComputeOrgFlowrateDigest = defineCreateObjectAction({
   objectType: objOrgFlowrateDigest,
   apiName: "compute-org-flowrate-digest",
   displayName: "Compute Org Flowrate Digest",
-  description: "Runs the full digest pipeline once, composing all five actors into the unified Energy Order picture: org Flowrate, per-leg contributions, per-class breakdown, and advisory moyai re",
+  description: "Runs the full pipeline once to render the unified Energy Order picture: org Flowrate, per-leg contributions, per-class breakdown, and advisory moyai reward total.",
   status: "active",
   parameterConfiguration: {
-    digestId: reqStr(),
+    entityId: reqStr(),
     orgFlowrateTotal: reqDbl(),
-    advisoryMoyaiRewardTotal: reqDbl(),
-    commitDagCid: reqStr(),
+    totalLegCount: reqInt(),
+    advisoryMoyaiTotal: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -366,11 +486,11 @@ export const actionVerifyClaimEmitter = defineCreateObjectAction({
   objectType: objMioVerificationRecord,
   apiName: "verify-claim-emitter",
   displayName: "Verify Claim Emitter",
-  description: "Submits a claim emitter's output for mio verify (§9) validation, producing a verification record and potential moyai reward proposal.",
+  description: "Executes mio verify (§9) on a claim emitter's contributions, producing a verification record and reward proposal.",
   status: "active",
   parameterConfiguration: {
-    verificationId: reqStr(),
-    emitterClaimId: reqStr(),
+    entityId: reqStr(),
+    verifiedEmitterId: reqStr(),
     verificationResult: reqStr(),
     rewardProposalAmount: reqDbl(),
     egressPermitted: reqBool(),
@@ -385,32 +505,13 @@ export const actionRunSuiteIntegrityCheck = defineCreateObjectAction({
   objectType: objSuiteIntegrityCheck,
   apiName: "run-suite-integrity-check",
   displayName: "Run Suite Integrity Check",
-  description: "Executes the suite-wide integrity checker (validate.cljc) to prove every :unrepresentable artifact is accounted for and the Energy Order state is consistent.",
+  description: "Validates conformance of the full Energy Order Protocol suite across all five actors and produces an integrity check record.",
   status: "active",
   parameterConfiguration: {
-    integrityCheckId: reqStr(),
-    checkTimestamp: reqTs(),
-    unrepresentableCount: reqInt(),
-    resolvedCount: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRegisterClaimEmitter = defineCreateObjectAction({
-  objectType: objClaimEmitter,
-  apiName: "register-claim-emitter",
-  displayName: "Register Claim Emitter",
-  description: "Registers a new claim emitter actor into the Energy Order Protocol, enabling it to emit useful-flow claims subject to mio verification.",
-  status: "active",
-  parameterConfiguration: {
-    emitterId: reqStr(),
-    emitterLabel: reqStr(),
-    totalClaimsEmitted: reqInt(),
-    totalVerifiedFlow: reqDbl(),
+    entityId: reqStr(),
+    checkStatus: reqStr(),
+    actorCount: reqInt(),
+    violationCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -423,11 +524,11 @@ export const actionApproveRewardProposal = defineCreateObjectAction({
   objectType: objMioVerificationRecord,
   apiName: "approve-reward-proposal",
   displayName: "Approve Reward Proposal",
-  description: "Approves a moyai reward proposal generated from a verified claim emitter, advancing it toward issuance in the advisory reward total.",
+  description: "Approves an advisory moyai reward proposal generated by mio verification, binding it to the commit-DAG.",
   status: "active",
   parameterConfiguration: {
-    verificationId: reqStr(),
-    emitterClaimId: reqStr(),
+    entityId: reqStr(),
+    verifiedEmitterId: reqStr(),
     verificationResult: reqStr(),
     rewardProposalAmount: reqDbl(),
     egressPermitted: reqBool(),

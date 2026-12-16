@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace verifyClaimEmitter {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    commitDagCid: {
+      displayName: 'CommitDagCid';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -23,16 +35,10 @@ export namespace verifyClaimEmitter {
       nullable: false;
       type: 'boolean';
     };
-    emitterClaimId: {
-      displayName: 'EmitterClaimId';
+    entityId: {
+      displayName: 'EntityId';
       multiplicity: false;
       nullable: false;
-      type: 'string';
-    };
-    emitterId: {
-      displayName: 'EmitterId';
-      multiplicity: false;
-      nullable: true;
       type: 'string';
     };
     executionMode: {
@@ -47,11 +53,17 @@ export namespace verifyClaimEmitter {
       nullable: false;
       type: 'string';
     };
-    isApproved: {
-      displayName: 'IsApproved';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     rewardProposalAmount: {
       displayName: 'RewardProposalAmount';
@@ -71,43 +83,47 @@ export namespace verifyClaimEmitter {
       nullable: false;
       type: 'string';
     };
-    verificationId: {
-      displayName: 'VerificationId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     verificationResult: {
       displayName: 'VerificationResult';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    verifiedAt: {
-      displayName: 'VerifiedAt';
+    verificationTimestamp: {
+      displayName: 'VerificationTimestamp';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
+    verifiedEmitterId: {
+      displayName: 'VerifiedEmitterId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
   };
 
   /**
-   * Submits a claim emitter's output for mio verify (§9) validation, producing a verification record and potential moyai reward proposal.
+   * Executes mio verify (§9) on a claim emitter's contributions, producing a verification record and reward proposal.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly commitDagCid?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly emitterClaimId: ActionParam.PrimitiveType<'string'>;
-
-    readonly emitterId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isApproved?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly rewardProposalAmount: ActionParam.PrimitiveType<'double'>;
 
@@ -115,17 +131,17 @@ export namespace verifyClaimEmitter {
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly verificationId: ActionParam.PrimitiveType<'string'>;
-
     readonly verificationResult: ActionParam.PrimitiveType<'string'>;
 
-    readonly verifiedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly verificationTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly verifiedEmitterId: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Submits a claim emitter's output for mio verify (§9) validation, producing a verification record and potential moyai reward proposal.
+     * Executes mio verify (§9) on a claim emitter's contributions, producing a verification record and reward proposal.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: verifyClaimEmitter.Params,
@@ -140,30 +156,32 @@ export namespace verifyClaimEmitter {
 }
 
 /**
- * Submits a claim emitter's output for mio verify (§9) validation, producing a verification record and potential moyai reward proposal.
+ * Executes mio verify (§9) on a claim emitter's contributions, producing a verification record and reward proposal.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} [commitDagCid]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} emitterClaimId
- * @param {ActionParam.PrimitiveType<"string">} [emitterId]
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isApproved]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"double">} rewardProposalAmount
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} verificationId
  * @param {ActionParam.PrimitiveType<"string">} verificationResult
- * @param {ActionParam.PrimitiveType<"timestamp">} [verifiedAt]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [verificationTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} verifiedEmitterId
  */
 export interface verifyClaimEmitter extends ActionDefinition<verifyClaimEmitter.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'verifyClaimEmitter';
-    description: "Submits a claim emitter's output for mio verify (§9) validation, producing a verification record and potential moyai reward proposal.";
+    description: "Executes mio verify (§9) on a claim emitter's contributions, producing a verification record and reward proposal.";
     displayName: 'Verify Claim Emitter';
     modifiedEntities: {
       MioVerificationRecord: {

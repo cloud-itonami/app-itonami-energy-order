@@ -14,7 +14,9 @@ export {
   ClaimEmitter,
   FlowClassBreakdown,
   FlowLegContribution,
+  RepositoryAnchor,
   MioVerificationRecord,
+  SekaiShushuDomain,
   OrgFlowrateDigest,
   SuiteIntegrityCheck,
 } from './ontology/objects.js';
